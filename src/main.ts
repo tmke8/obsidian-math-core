@@ -2,6 +2,7 @@ import { App, MarkdownView, Plugin, TFile, loadMathJax } from 'obsidian';
 import init from 'math-core-web-interactive';
 import wasm from 'math-core-web-interactive/math_core_bg.wasm';
 import { registerReferenceLinks } from './links';
+import { checkMacros, readMacros } from './macros';
 import { ConverterOptions } from './note';
 import { MathRenderer } from './renderer';
 import { DEFAULT_SETTINGS, MathCoreSettings, MathCoreSettingTab } from './settings';
@@ -19,6 +20,8 @@ function getMathJax(): MathJaxObject | undefined {
 
 export default class MathCorePlugin extends Plugin {
 	settings!: MathCoreSettings;
+	/** Why macros of the settings are left out, by their index. */
+	macroErrors = new Map<number, string>();
 	private renderer: MathRenderer | null = null;
 	private originalTex2chtml: Tex2chtml | null = null;
 	private ownTex2chtml: Tex2chtml | null = null;
@@ -92,11 +95,8 @@ export default class MathCorePlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MathCoreSettings>,
-		);
+		const data = (await this.loadData()) as Partial<MathCoreSettings> | null;
+		this.settings = { ...DEFAULT_SETTINGS, ...data, macros: readMacros(data?.macros) };
 	}
 
 	/** Convert all math again, after the settings for the conversion have changed. */
@@ -116,10 +116,9 @@ export default class MathCorePlugin extends Plugin {
 	}
 
 	private rendererOptions(): ConverterOptions {
-		return {
-			tags: this.settings.tags,
-			preamble: this.settings.preamble,
-		};
+		const { macros, errors } = checkMacros(this.settings.macros);
+		this.macroErrors = errors;
+		return { tags: this.settings.tags, macros };
 	}
 }
 

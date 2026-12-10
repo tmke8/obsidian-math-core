@@ -8,22 +8,23 @@ export interface Snippet extends MathSpan {
 /** The options which all documents of math-core are created with. */
 export interface ConverterOptions {
 	tags: 'ams' | 'all' | 'none';
-	/** LaTeX which is converted in front of the math of every note, such as `\gdef`s. */
-	preamble: string;
+	/** Commands defined for all notes, by their names without the backslash. */
+	macros: Map<string, string>;
 }
 
 /** The prefix of the `id`s of labelled equations, and of the links which refer to them. */
 export const ID_PREFIX = 'math-core-';
 
 export function createConverter(options: ConverterOptions): InteractiveDocument {
-	const doc = new InteractiveDocument({
-		throwOnError: false,
-		tags: options.tags,
-		idPrefix: ID_PREFIX,
-	});
-	// The preamble is the first snippet of every document; it produces no output that is shown.
-	doc.insert(0, options.preamble, false);
-	return doc;
+	const base = { throwOnError: false, tags: options.tags, idPrefix: ID_PREFIX };
+	try {
+		return new InteractiveDocument({ ...base, macros: options.macros });
+	} catch (error) {
+		// The macros have been checked (see `checkMacros`), so this should not happen; if it does,
+		// the math is better shown without the macros than not at all.
+		console.error('math-core: the macros were not accepted', error);
+		return new InteractiveDocument(base);
+	}
 }
 
 /**
@@ -97,7 +98,7 @@ export class NoteMath {
 			return 'moved';
 		}
 		this.doc.splice(
-			same + 1,
+			same,
 			deleted,
 			inserted.map(({ latex, display }) => ({ latex, displayStyle: display })),
 		);
@@ -129,7 +130,7 @@ export class NoteMath {
 
 	/** The MathML of the snippet at `index`, or the HTML of its error. */
 	output(index: number): string {
-		return this.doc.get(index + 1);
+		return this.doc.get(index);
 	}
 
 	free() {
@@ -147,12 +148,12 @@ export class StandaloneConverter {
 
 	constructor(options: ConverterOptions) {
 		this.doc = createConverter(options);
-		this.doc.insert(1, '', false);
+		this.doc.insert(0, '', false);
 	}
 
 	convert(latex: string, display: boolean): string {
-		this.doc.replace(1, latex, display);
-		return this.doc.get(1);
+		this.doc.replace(0, latex, display);
+		return this.doc.get(0);
 	}
 
 	free() {

@@ -86,6 +86,33 @@ math-core-math .math-core-error code {
 	color: inherit;
 }
 
+/* The rows of the macros in the settings: a narrow field for the name, a wide one for the
+   definition, and the error of the macro, if any, on the left. */
+.math-core-macro .setting-item-info {
+	flex: 0 1 auto;
+}
+
+.math-core-macro .setting-item-control {
+	flex: 1 1 auto;
+}
+
+.math-core-macro .setting-item-control input {
+	font-family: var(--font-monospace);
+}
+
+.math-core-macro input.math-core-macro-name {
+	flex: 0 0 8em;
+	width: 8em;
+}
+
+.math-core-macro input.math-core-macro-definition {
+	flex: 1 1 auto;
+}
+
+.math-core-macro-error {
+	color: var(--text-error);
+}
+
 /* Fixes for the rendering of MathML in browsers, from math-core (css/mathmlfixes.css). They are
    limited to the math of the plugin, so that other MathML on the page is left alone. */
 
