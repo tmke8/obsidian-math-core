@@ -20,7 +20,7 @@ e^{i\pi} + 1 &= 0 \label{eq:euler}
 $$
 ```
 
-Math is shown in New Computer Modern Math, the OpenType version of the font of LaTeX, which comes with the plugin.
+Math is shown in New Computer Modern Math, the OpenType version of the font of LaTeX, which comes with the plugin in a version adapted to browsers.
 
 ## Settings
 
@@ -63,4 +63,8 @@ Obsidian renders each formula by calling `MathJax.tex2chtml`. The plugin replace
 ## Credits
 
 - [obsidian-wypst](https://github.com/0xpapercut/obsidian-wypst), which showed how to replace the math renderer of Obsidian.
-- The font is a variant of [New Computer Modern Math](https://ctan.org/pkg/newcomputermodern) from the [math-core playground](https://github.com/tmke8/math-core/tree/main/playground/fonts), under the GUST Font License.
+- The font is [New Computer Modern Math](https://ctan.org/pkg/newcomputermodern) by Antonis Tsolomitis, in a modified version from [math-core-fonts](https://github.com/tmke8/math-core-fonts).
+
+## License
+
+The plugin is under the MIT license (`LICENSE`). The bundled font is not: it is a modified version of New Computer Modern Math under the GUST Font License, which is the LaTeX Project Public License with a request to rename derived fonts. Its license and a list of the changes are in [`fonts/`](fonts/README.md), and a notice at the top of `styles.css` names it as modified.

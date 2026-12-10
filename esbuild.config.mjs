@@ -53,6 +53,9 @@ const styleContext = await esbuild.context({
 		// The math font is part of styles.css, for the same reason.
 		'.woff2': 'dataurl',
 	},
+	// Keep the license notice of the font (a `/*! … */` comment) right above the font,
+	// rather than at the end of the file.
+	legalComments: 'inline',
 	logLevel: 'info',
 	outfile: 'styles.css',
 	minify: prod,

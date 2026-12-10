@@ -38,6 +38,8 @@ jobs:
                       main.js
                       ${{ steps.styles.outputs.exists == 'true' && 'styles.css' || '' }}
 
+            # Obsidian installs only main.js, manifest.json and styles.css; the notice and the
+            # license of the font embedded in styles.css go with the release as well.
             - name: Create release
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,4 +49,5 @@ jobs:
                   gh release create "$tag" \
                     --title="$tag" \
                     --draft \
-                    main.js manifest.json ${{ steps.styles.outputs.exists == 'true' && 'styles.css' || '' }}
+                    main.js manifest.json ${{ steps.styles.outputs.exists == 'true' && 'styles.css' || '' }} \
+                    fonts/NewCMMath-Book-MODIFICATIONS.txt fonts/GUST-FONT-LICENSE.txt fonts/lppl.txt

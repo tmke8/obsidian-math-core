@@ -1,9 +1,20 @@
 /* Styles of the math-core plugin. The build bundles this file, together with the font, into
    styles.css. */
 
+/*! The font embedded below is a MODIFIED VERSION of New Computer Modern Math, Book weight,
+    by Antonis Tsolomitis (original: https://ctan.org/pkg/newcomputermodern). It is not the
+    original font, and the original authors do not support it.
+    Changes, made by math-core-fonts for MathML in browsers: the primes take the shapes of
+    their script-size variants, breve and caron those of the combining accents, some accents
+    are centred or lowered in their glyph boxes, the U+FE00 variation sequences of the script
+    capitals are declared, and the name table marks the font as modified. No outline is
+    redrawn. Details: https://github.com/tmke8/math-core-fonts#what-is-patched
+    License: GUST Font License (https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt), which
+    is the LaTeX Project Public License 1.3c or later with a request to rename derived fonts.
+    The MIT license of the plugin does not apply to the font. */
 @font-face {
 	font-family: 'NewComputerModernMath Book (math-core)';
-	src: url('../fonts/NewCMMath-Book-prime-roundhand-vec.woff2') format('woff2');
+	src: url('../fonts/NewCMMath-Book.woff2') format('woff2');
 	font-display: block;
 }
 
