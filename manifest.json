@@ -2,7 +2,7 @@
 	"id": "math-core",
 	"name": "Math Core",
 	"version": "0.1.0",
-	"minAppVersion": "1.5.7",
+	"minAppVersion": "1.13.1",
 	"description": "Render LaTeX math as MathML with math-core, with equation numbers and references that work across the whole note.",
 	"author": "Thomas M Kehrenberg",
 	"authorUrl": "https://github.com/tmke8",

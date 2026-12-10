@@ -101,10 +101,6 @@ export default class MathCorePlugin extends Plugin {
 		);
 	}
 
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
-
 	/** Convert all math again, after the settings for the conversion have changed. */
 	applyConverterSettings() {
 		this.renderer?.setOptions(this.rendererOptions());

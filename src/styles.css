@@ -75,11 +75,6 @@ math-core-math .math-core-error code {
 	color: inherit;
 }
 
-.math-core-preamble {
-	width: 100%;
-	font-family: var(--font-monospace);
-}
-
 /* Fixes for the rendering of MathML in browsers, from math-core (css/mathmlfixes.css). They are
    limited to the math of the plugin, so that other MathML on the page is left alone. */
 
