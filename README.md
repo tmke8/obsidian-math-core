@@ -26,7 +26,6 @@ Math is shown in New Computer Modern Math, the OpenType version of the font of L
 
 - **Equation numbers**: which display math is numbered: the environments `equation`, `align`, `gather` and `multline` (as with AMSmath; the default), all display math, or none. A number set with `\tag` is always shown.
 - **Preamble**: LaTeX which comes before the math of every note, for example `\gdef\R{\mathbb{R}}`.
-- **Fall back to MathJax**: render math which math-core cannot convert with MathJax, instead of showing the error.
 - **Use the bundled math font**: turn this off to use the math font of your system instead.
 - **Font size**: the size of math relative to the text around it.
 
@@ -35,7 +34,7 @@ Math is shown in New Computer Modern Math, the OpenType version of the font of L
 - Numbers and references are counted per note. A note which is embedded in another one (`![[Note]]`) keeps its own numbering.
 - References are made with `\eqref`; math-core has no `\ref`.
 - The plugin finds the math in a note with its own Markdown parser, which follows Obsidian's rules for `$…$` and `$$…$$` (no math in code, comments or the frontmatter). In unusual cases where the two disagree, a formula may be rendered without the context of the note, with `(??)` for its references.
-- math-core does not support every command MathJax does. Unsupported math is shown in red, with the error as a tooltip; see the setting **Fall back to MathJax**.
+- math-core does not support every command MathJax does. Unsupported math is shown in red, with the error as a tooltip. Missing commands can often be defined in the **Preamble**.
 - MathML is rendered by the browser engine, so the result may differ a little from MathJax.
 
 ## Installation

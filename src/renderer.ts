@@ -4,7 +4,6 @@ import {
 	MarkdownView,
 	TFile,
 	editorInfoField,
-	finishRenderMath,
 } from 'obsidian';
 import { EditorView } from '@codemirror/view';
 import { ConverterOptions, NoteMath, StandaloneConverter } from './note';
@@ -46,12 +45,6 @@ interface Location {
 /** The time a note which is no longer on screen is kept, in case it shows up again. */
 const KEEP_UNUSED_NOTES_MS = 60_000;
 
-const ERROR_PREFIX = '<span class="math-core-error"';
-
-export interface RendererOptions extends ConverterOptions {
-	fallbackToMathJax: boolean;
-}
-
 /**
  * Renders the math for Obsidian, and keeps it up to date.
  *
@@ -79,13 +72,10 @@ export class MathRenderer implements SlotHook {
 	private readonly parser = new DOMParser();
 	private standalone: StandaloneConverter;
 	private scheduled = false;
-	private usedMathJax = false;
 
 	constructor(
 		private readonly app: App,
-		private options: RendererOptions,
-		/** The original `MathJax.tex2chtml`. */
-		private readonly mathJax: (latex: string, display: boolean) => HTMLElement,
+		private options: ConverterOptions,
 	) {
 		this.standalone = new StandaloneConverter(options);
 	}
@@ -174,7 +164,7 @@ export class MathRenderer implements SlotHook {
 	}
 
 	/** Convert everything again, with new options. */
-	setOptions(options: RendererOptions) {
+	setOptions(options: ConverterOptions) {
 		this.options = options;
 		for (const note of this.notes.values()) {
 			note.free();
@@ -258,10 +248,6 @@ export class MathRenderer implements SlotHook {
 			}
 		} catch (error) {
 			console.error('math-core: could not update the math', error);
-		}
-		if (this.usedMathJax) {
-			this.usedMathJax = false;
-			void finishRenderMath();
 		}
 	}
 
@@ -531,15 +517,6 @@ export class MathRenderer implements SlotHook {
 			return;
 		}
 		state.shown = html;
-		if (this.options.fallbackToMathJax && html.startsWith(ERROR_PREFIX)) {
-			try {
-				element.replaceChildren(this.mathJax(state.latex, state.display));
-				this.usedMathJax = true;
-				return;
-			} catch {
-				// Show the error of math-core instead.
-			}
-		}
 		const body = this.parser.parseFromString(html, 'text/html').body;
 		element.replaceChildren(...Array.from(body.childNodes));
 	}

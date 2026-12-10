@@ -37,7 +37,7 @@ export default defineConfig(
 			'obsidianmd/ui/sentence-case': [
 				'warn',
 				{
-					brands: ['MathJax', 'New Computer Modern Math'],
+					brands: ['New Computer Modern Math'],
 				},
 			],
 		},

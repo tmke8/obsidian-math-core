@@ -2,7 +2,8 @@ import { App, MarkdownView, Plugin, TFile, loadMathJax } from 'obsidian';
 import init from 'math-core-web-interactive';
 import wasm from 'math-core-web-interactive/math_core_bg.wasm';
 import { registerReferenceLinks } from './links';
-import { MathRenderer, RendererOptions } from './renderer';
+import { ConverterOptions } from './note';
+import { MathRenderer } from './renderer';
 import { DEFAULT_SETTINGS, MathCoreSettings, MathCoreSettingTab } from './settings';
 import { SLOT_TAG, defineSlotElement, setSlotHook } from './slot';
 
@@ -32,12 +33,9 @@ export default class MathCorePlugin extends Plugin {
 		if (!mathJax) {
 			throw new Error('math-core: MathJax could not be loaded.');
 		}
-		const original = mathJax.tex2chtml;
-		const renderer = new MathRenderer(this.app, this.rendererOptions(), (latex, display) =>
-			original.call(mathJax, latex, { display }),
-		);
+		const renderer = new MathRenderer(this.app, this.rendererOptions());
 		this.renderer = renderer;
-		this.originalTex2chtml = original;
+		this.originalTex2chtml = mathJax.tex2chtml;
 		this.ownTex2chtml = (latex, options) => renderer.render(latex, !!options?.display);
 		mathJax.tex2chtml = this.ownTex2chtml;
 		defineSlotElement();
@@ -117,11 +115,10 @@ export default class MathCorePlugin extends Plugin {
 		doc.body.style.removeProperty('--math-core-font-scale');
 	}
 
-	private rendererOptions(): RendererOptions {
+	private rendererOptions(): ConverterOptions {
 		return {
 			tags: this.settings.tags,
 			preamble: this.settings.preamble,
-			fallbackToMathJax: this.settings.fallbackToMathJax,
 		};
 	}
 }

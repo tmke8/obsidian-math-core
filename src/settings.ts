@@ -6,8 +6,6 @@ export interface MathCoreSettings {
 	tags: 'ams' | 'all' | 'none';
 	/** LaTeX which is converted in front of the math of every note. */
 	preamble: string;
-	/** Render a snippet with MathJax when math-core cannot convert it. */
-	fallbackToMathJax: boolean;
 	/** Use the bundled New Computer Modern Math font, instead of the math font of the system. */
 	bundledFont: boolean;
 	/** The size of math, relative to the text around it. */
@@ -17,7 +15,6 @@ export interface MathCoreSettings {
 export const DEFAULT_SETTINGS: MathCoreSettings = {
 	tags: 'ams',
 	preamble: '',
-	fallbackToMathJax: false,
 	bundledFont: true,
 	fontScale: 1.15,
 };
@@ -73,15 +70,6 @@ export class MathCoreSettingTab extends PluginSettingTab {
 				},
 			},
 			{
-				name: 'Fall back to MathJax',
-				desc: 'Render math which math-core cannot convert with MathJax instead of showing the error.',
-				control: {
-					type: 'toggle',
-					key: 'fallbackToMathJax',
-					defaultValue: DEFAULT_SETTINGS.fallbackToMathJax,
-				},
-			},
-			{
 				name: 'Use the bundled math font',
 				desc: 'Show math in New Computer Modern Math, which comes with the plugin. Turn this off to use the math font of the system.',
 				aliases: ['font'],
@@ -115,7 +103,6 @@ export class MathCoreSettingTab extends PluginSettingTab {
 				this.applyPreamble();
 				break;
 			case 'tags':
-			case 'fallbackToMathJax':
 				this.plugin.applyConverterSettings();
 				break;
 			case 'bundledFont':
