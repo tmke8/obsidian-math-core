@@ -1,0 +1,175 @@
+/* Styles of the math-core plugin. The build bundles this file, together with the font, into
+   styles.css. */
+
+@font-face {
+	font-family: 'NewComputerModernMath Book (math-core)';
+	src: url('../fonts/NewCMMath-Book-prime-roundhand-vec.woff2') format('woff2');
+	font-display: block;
+}
+
+body {
+	--math-core-font-family: 'NewComputerModernMath Book (math-core)', math;
+	--math-core-font-scale: 1.15;
+}
+
+body.math-core-system-font {
+	--math-core-font-family: math;
+}
+
+math-core-math {
+	display: inline;
+}
+
+math-core-math.math-core-display {
+	display: block;
+}
+
+math-core-math math {
+	font-family: var(--math-core-font-family);
+	font-size: calc(var(--math-core-font-scale) * 1em);
+}
+
+math-core-math.math-core-display math {
+	/* Wide equations scroll instead of overflowing the note. */
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding-block: 0.25em;
+}
+
+.markdown-rendered .math-block > math-core-math.math-core-display math {
+	margin-block: 1em;
+}
+
+/* References to equations. */
+math-core-math a {
+	color: var(--link-color);
+	text-decoration: none;
+	cursor: var(--cursor-link, pointer);
+}
+
+math-core-math a:hover {
+	color: var(--link-color-hover);
+	text-decoration: underline;
+}
+
+/* The equation which a reference has just been followed to. */
+math-core-math.math-core-flash {
+	animation: math-core-flash 1.5s ease-in;
+}
+
+@keyframes math-core-flash {
+	from {
+		background-color: var(--text-highlight-bg);
+	}
+	to {
+		background-color: transparent;
+	}
+}
+
+/* Math which could not be converted: math-core shows its source, with the message as tooltip. */
+math-core-math .math-core-error {
+	color: var(--text-error);
+}
+
+math-core-math .math-core-error code {
+	color: inherit;
+}
+
+.math-core-preamble {
+	width: 100%;
+	font-family: var(--font-monospace);
+}
+
+/* Fixes for the rendering of MathML in browsers, from math-core (css/mathmlfixes.css). They are
+   limited to the math of the plugin, so that other MathML on the page is left alone. */
+
+math-core-math merror.math-core-unknown-cmd {
+	border: unset;
+	background-color: unset;
+	color: var(--text-error);
+}
+
+math-core-math mtd {
+	/* The vertical padding is the default for mtd elements as defined in the MathML Core
+	   specification. The horizontal padding is LaTeX's `\arraycolsep` (5pt at a font size of
+	   10pt), which gives a gap of 1em between columns; the specification says 0.4em. */
+	padding: 0.5ex 0.5em;
+}
+
+math-core-math mtr > mtd:first-child {
+	padding-left: 0;
+}
+
+math-core-math mtr > mtd:last-child {
+	padding-right: 0;
+}
+
+/* Styles for Chromium only */
+@supports (not (-webkit-backdrop-filter: blur(1px))) and (not (-moz-appearance: none)) {
+	math-core-math menclose {
+		position: relative;
+		padding: 0.5ex 0;
+	}
+	math-core-math menclose[notation~='box' i] {
+		border: 0.04em solid;
+		padding: 0.3rem;
+	}
+	math-core-math menclose[notation~='actuarial' i] {
+		padding: 0.03889rem 0.03889rem 0 0.03889rem;
+		border-width: 0.08em 0.08em 0em 0em;
+		border-style: solid;
+		margin-right: 0.03889rem;
+	}
+	math-core-math menclose[notation~='phasorangle' i] {
+		border-bottom: 0.067em solid;
+		padding: 0.2em 0.2em 0.1em 0.6em;
+	}
+	math-core-math mrow.menclose-phasorangle {
+		display: inline-block;
+		position: absolute;
+		left: 0.5px;
+		bottom: -0.04em;
+		height: 100%;
+		aspect-ratio: 0.5;
+		background-color: currentcolor;
+		clip-path: polygon(
+			0.05em 100%,
+			0 calc(100% - 0.05em),
+			calc(100% - 0.05em) 0,
+			100% 0.05em
+		);
+	}
+	math-core-math mrow.menclose-updiagonalstrike,
+	math-core-math mrow.menclose-downdiagonalstrike {
+		display: inline-block;
+		position: absolute;
+		left: 0.5px;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		background-color: currentcolor;
+	}
+	math-core-math mrow.menclose-updiagonalstrike {
+		clip-path: polygon(
+			0.05em 100%,
+			0 calc(100% - 0.05em),
+			calc(100% - 0.05em) 0,
+			100% 0.05em
+		);
+	}
+	math-core-math mrow.menclose-downdiagonalstrike {
+		clip-path: polygon(
+			0em 0.05em,
+			0.05em 0em,
+			100% calc(100% - 0.05em),
+			calc(100% - 0.05em) 100%
+		);
+	}
+}
+
+/* Styles for Chromium and Safari */
+@supports (not (-moz-appearance: none)) {
+	math-core-math mover[accent='true' i] > mo:nth-child(2) {
+		margin-bottom: 0.15ex;
+	}
+}
