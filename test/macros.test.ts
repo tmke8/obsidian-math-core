@@ -2,13 +2,27 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { initSync } from 'math-core-web-interactive';
-import { checkMacros, readMacros } from '../src/macros.ts';
+import { checkMacros as check, readMacros } from '../src/macros.ts';
+import type { MacroEntry } from '../src/macros.ts';
+import type { MathOptions } from '../src/note.ts';
 
 initSync({
 	module: readFileSync(
 		new URL('../node_modules/math-core-web-interactive/dist/math_core_bg.wasm', import.meta.url),
 	),
 });
+
+const OPTIONS: MathOptions = {
+	tags: 'ams',
+	allowUnreliableRendering: true,
+	globalGroup: false,
+	unicodeSubstitution: 'never',
+	maxExpansions: 1000,
+};
+
+function checkMacros(entries: MacroEntry[], options: Partial<MathOptions> = {}) {
+	return check(entries, { ...OPTIONS, ...options });
+}
 
 test('accepts names without a backslash', () => {
 	const { macros, errors } = checkMacros([
@@ -66,6 +80,14 @@ test('ignores empty rows, but not a definition without a name', () => {
 	]);
 	assert.equal(macros.size, 0);
 	assert.deepEqual([...errors.keys()], [1]);
+});
+
+test('checks the macros with the options they are used with', () => {
+	const entries: MacroEntry[] = [['wt', '\\widetilde{#1}']];
+	assert.equal(checkMacros(entries).errors.size, 0);
+	const { macros, errors } = checkMacros(entries, { allowUnreliableRendering: false });
+	assert.equal(macros.size, 0);
+	assert.match(errors.get(0)!, /Unknown command "\\widetilde"/);
 });
 
 test('reads only well-formed macros from saved settings', () => {

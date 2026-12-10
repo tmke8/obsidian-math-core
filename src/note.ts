@@ -5,9 +5,22 @@ export interface Snippet extends MathSpan {
 	key: string;
 }
 
-/** The options which all documents of math-core are created with. */
-export interface ConverterOptions {
+/** The options of math-core which the settings choose, apart from the macros. */
+export interface MathOptions {
+	/** Which display math gets an equation number automatically. */
 	tags: 'ams' | 'all' | 'none';
+	/** Allow commands whose output browsers may render badly, such as `\widetilde`. */
+	allowUnreliableRendering: boolean;
+	/** Keep commands defined with `\newcommand` for the snippets after the one defining them. */
+	globalGroup: boolean;
+	/** Whether commands such as `\coloneqq` become one Unicode character. */
+	unicodeSubstitution: 'never' | 'conventional';
+	/** How many macros may be expanded in one snippet before the conversion gives up. */
+	maxExpansions: number;
+}
+
+/** The options which all documents of math-core are created with. */
+export interface ConverterOptions extends MathOptions {
 	/** Commands defined for all notes, by their names without the backslash. */
 	macros: Map<string, string>;
 }
@@ -16,9 +29,10 @@ export interface ConverterOptions {
 export const ID_PREFIX = 'math-core-';
 
 export function createConverter(options: ConverterOptions): InteractiveDocument {
-	const base = { throwOnError: false, tags: options.tags, idPrefix: ID_PREFIX };
+	const { macros, ...mathOptions } = options;
+	const base = { ...mathOptions, throwOnError: false, idPrefix: ID_PREFIX };
 	try {
-		return new InteractiveDocument({ ...base, macros: options.macros });
+		return new InteractiveDocument({ ...base, macros });
 	} catch (error) {
 		// The macros have been checked (see `checkMacros`), so this should not happen; if it does,
 		// the math is better shown without the macros than not at all.

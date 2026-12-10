@@ -1,4 +1,5 @@
 import { InteractiveDocument } from 'math-core-web-interactive';
+import type { MathOptions } from './note';
 
 /**
  * A macro as the settings keep it: its name, without the backslash, and its definition, in which
@@ -30,13 +31,14 @@ export function readMacros(value: unknown): MacroEntry[] {
 }
 
 /**
- * Check the macros of the settings with math-core. Rows without a name or definition are
- * ignored, since they are still being filled in.
+ * Check the macros of the settings with math-core, with the options they will be used with (some
+ * options decide which commands exist). Rows without a name or definition are ignored, since
+ * they are still being filled in.
  *
  * math-core refuses all the macros if one of them is wrong, so the wrong ones are taken out one
  * after the other, until math-core accepts the rest.
  */
-export function checkMacros(entries: readonly MacroEntry[]): CheckedMacros {
+export function checkMacros(entries: readonly MacroEntry[], options: MathOptions): CheckedMacros {
 	const errors = new Map<number, string>();
 	/** The index of the entry which defines a name. */
 	const defined = new Map<string, number>();
@@ -61,7 +63,7 @@ export function checkMacros(entries: readonly MacroEntry[]): CheckedMacros {
 		for (const [name, index] of defined) {
 			macros.set(name, entries[index]![1]);
 		}
-		const failure = tryMacros(macros);
+		const failure = tryMacros(macros, options);
 		if (failure === null) {
 			return { macros, errors };
 		}
@@ -80,9 +82,12 @@ export function checkMacros(entries: readonly MacroEntry[]): CheckedMacros {
 	}
 }
 
-function tryMacros(macros: Map<string, string>): { message: string; definition?: string } | null {
+function tryMacros(
+	macros: Map<string, string>,
+	options: MathOptions,
+): { message: string; definition?: string } | null {
 	try {
-		new InteractiveDocument({ macros }).free();
+		new InteractiveDocument({ ...options, macros }).free();
 		return null;
 	} catch (error) {
 		return describeError(error);

@@ -3,9 +3,14 @@ import init from 'math-core-web-interactive';
 import wasm from 'math-core-web-interactive/math_core_bg.wasm';
 import { registerReferenceLinks } from './links';
 import { checkMacros, readMacros } from './macros';
-import { ConverterOptions } from './note';
+import { ConverterOptions, MathOptions } from './note';
 import { MathRenderer } from './renderer';
-import { DEFAULT_SETTINGS, MathCoreSettings, MathCoreSettingTab } from './settings';
+import {
+	DEFAULT_SETTINGS,
+	MathCoreSettings,
+	MathCoreSettingTab,
+	validMaxExpansions,
+} from './settings';
 import { SLOT_TAG, defineSlotElement, setSlotHook } from './slot';
 
 interface MathJaxObject {
@@ -116,9 +121,17 @@ export default class MathCorePlugin extends Plugin {
 	}
 
 	private rendererOptions(): ConverterOptions {
-		const { macros, errors } = checkMacros(this.settings.macros);
+		const { tags, allowUnreliableRendering, globalGroup, unicodeSubstitution } = this.settings;
+		const options: MathOptions = {
+			tags,
+			allowUnreliableRendering,
+			globalGroup,
+			unicodeSubstitution,
+			maxExpansions: validMaxExpansions(this.settings.maxExpansions),
+		};
+		const { macros, errors } = checkMacros(this.settings.macros, options);
 		this.macroErrors = errors;
-		return { tags: this.settings.tags, macros };
+		return { ...options, macros };
 	}
 }
 

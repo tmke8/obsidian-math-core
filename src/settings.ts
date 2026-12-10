@@ -8,10 +8,9 @@ import {
 } from 'obsidian';
 import type MathCorePlugin from './main';
 import { MacroEntry } from './macros';
+import type { MathOptions } from './note';
 
-export interface MathCoreSettings {
-	/** Which display math gets an equation number automatically. */
-	tags: 'ams' | 'all' | 'none';
+export interface MathCoreSettings extends MathOptions {
 	/** Commands which can be used in the math of every note. */
 	macros: MacroEntry[];
 	/** Use the bundled New Computer Modern Math font, instead of the math font of the system. */
@@ -22,6 +21,10 @@ export interface MathCoreSettings {
 
 export const DEFAULT_SETTINGS: MathCoreSettings = {
 	tags: 'ams',
+	allowUnreliableRendering: true,
+	globalGroup: false,
+	unicodeSubstitution: 'never',
+	maxExpansions: 1000,
 	macros: [],
 	bundledFont: true,
 	fontScale: 1.15,
@@ -88,6 +91,61 @@ export class MathCoreSettingTab extends PluginSettingTab {
 					step: 0.05,
 					displayFormat: formatPercent,
 				},
+			},
+			{
+				type: 'group',
+				heading: 'Advanced',
+				items: [
+					{
+						name: 'Allow commands which browsers may render badly',
+						desc: 'Commands such as \\widetilde, \\widecheck and \\utilde, whose output not every browser renders well. Turn this off to show them as errors instead.',
+						aliases: ['unreliable rendering', 'widetilde'],
+						control: {
+							type: 'toggle',
+							key: 'allowUnreliableRendering',
+							defaultValue: DEFAULT_SETTINGS.allowUnreliableRendering,
+						},
+					},
+					{
+						name: 'Keep definitions for the rest of the note',
+						desc: 'A command defined with \\newcommand outside of braces and environments stays defined in the math after it in the note, like one defined with \\gdef. Turn this off to define it only in its own formula, as in LaTeX.',
+						aliases: ['global group', 'newcommand'],
+						control: {
+							type: 'toggle',
+							key: 'globalGroup',
+							defaultValue: DEFAULT_SETTINGS.globalGroup,
+						},
+					},
+					{
+						name: 'Combined symbols',
+						desc: 'Whether commands such as \\coloneqq and \\cdots are shown as the single characters ≔ and ⋯, as with the LaTeX package unicode-math, or are built from several symbols.',
+						aliases: ['unicode substitution', 'unicode-math'],
+						control: {
+							type: 'dropdown',
+							key: 'unicodeSubstitution',
+							defaultValue: DEFAULT_SETTINGS.unicodeSubstitution,
+							options: {
+								never: 'Built from several symbols',
+								conventional: 'Single characters, as with unicode-math',
+							},
+						},
+					},
+					{
+						name: 'Maximum macro expansions',
+						desc: `How many macros may be expanded in one formula before the conversion stops with an error, so that a macro which refers to itself does not run forever. Default: ${DEFAULT_SETTINGS.maxExpansions}.`,
+						aliases: ['max expansions'],
+						control: {
+							type: 'number',
+							key: 'maxExpansions',
+							defaultValue: DEFAULT_SETTINGS.maxExpansions,
+							min: 1,
+							max: MAX_EXPANSIONS_LIMIT,
+							step: 1,
+							validate: (value) =>
+								validMaxExpansions(value) === value ? undefined : 'Enter a whole number of at least 1.',
+						},
+					},
+				],
 			},
 			{
 				type: 'list',
@@ -187,6 +245,10 @@ export class MathCoreSettingTab extends PluginSettingTab {
 		await super.setControlValue(key, value);
 		switch (key as SettingKey) {
 			case 'tags':
+			case 'allowUnreliableRendering':
+			case 'globalGroup':
+			case 'unicodeSubstitution':
+			case 'maxExpansions':
 				this.plugin.applyConverterSettings();
 				break;
 			case 'bundledFont':
@@ -195,6 +257,19 @@ export class MathCoreSettingTab extends PluginSettingTab {
 				break;
 		}
 	}
+}
+
+/** The largest limit of macro expansions math-core takes (a 32-bit unsigned integer). */
+const MAX_EXPANSIONS_LIMIT = 0xffffffff;
+
+/** The limit of macro expansions, or the default for a value math-core cannot take. */
+export function validMaxExpansions(value: unknown): number {
+	return typeof value === 'number' &&
+		Number.isInteger(value) &&
+		value >= 1 &&
+		value <= MAX_EXPANSIONS_LIMIT
+		? value
+		: DEFAULT_SETTINGS.maxExpansions;
 }
 
 function formatPercent(value: number): string {

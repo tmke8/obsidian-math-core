@@ -27,6 +27,11 @@ Math is shown in New Computer Modern Math, the OpenType version of the font of L
 - **Equation numbers**: which display math is numbered: the environments `equation`, `align`, `gather` and `multline` (as with AMSmath; the default), all display math, or none. A number set with `\tag` is always shown.
 - **Use the bundled math font**: turn this off to use the math font of your system instead.
 - **Font size**: the size of math relative to the text around it.
+- Advanced:
+  - **Allow commands which browsers may render badly** (on by default): `\widetilde`, `\widecheck` and `\utilde`, whose output not every browser renders well. When this is off, they are errors.
+  - **Keep definitions for the rest of the note** (off by default): a command defined with `\newcommand` outside of braces and environments stays defined in the math after it in the note, like one defined with `\gdef`. When this is off, it is defined only in its own formula, as in LaTeX.
+  - **Combined symbols**: whether commands such as `\coloneqq` and `\cdots` are shown as single characters (≔ and ⋯), as with the LaTeX package `unicode-math`, or built from several symbols (the default).
+  - **Maximum macro expansions** (default 1000): how many macros may be expanded in one formula before the conversion stops with an error, so that a macro which refers to itself does not run forever.
 - **Macros**: commands which can be used in the math of every note. Each has a name, such as `abs`, written without the backslash, and a definition, such as `\left|#1\right|`, in which `#1`, `#2`, … stand for the arguments; with this one, `\abs{x}` becomes $\left|x\right|$. A macro which math-core does not accept is left out, with the error shown in its row.
 
 ## Notes and limitations
