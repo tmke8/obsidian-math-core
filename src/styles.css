@@ -31,8 +31,17 @@ math-core-math {
 	display: inline;
 }
 
+/* The space around display math is that of MathJax in Obsidian: in reading view, a margin of
+   0.7em and a padding of 0.3em (the padding of the math element below); in Live Preview,
+   where margins would upset the editor's measurement of lines, a padding of 1em. */
 math-core-math.math-core-display {
 	display: block;
+	margin-block: 0.7em;
+}
+
+.markdown-source-view.mod-cm6 .math-block > math-core-math.math-core-display {
+	margin-block: 0;
+	padding-block: 0.7em;
 }
 
 math-core-math math {
@@ -45,10 +54,6 @@ math-core-math.math-core-display math {
 	overflow-x: auto;
 	overflow-y: hidden;
 	padding-block: 0.25em;
-}
-
-.markdown-rendered .math-block > math-core-math.math-core-display math {
-	margin-block: 1em;
 }
 
 /* References to equations. */
